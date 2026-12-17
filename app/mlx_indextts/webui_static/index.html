@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>声音工作台 | MLX IndexTTS</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/styles.css?v=4">
+  <link rel="stylesheet" href="/timing.css?v=12">
+  <script src="/i18n.js?v=12" defer></script>
+  <script src="/pitch-editor.js?v=12" defer></script>
+  <script src="/guide.js?v=12" defer></script>
+  <script src="/timing.js?v=13" defer></script>
+  <script src="/app.js?v=12" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="MLX IndexTTS 首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>MLX <strong>IndexTTS</strong></span>
+      </a>
+      <div class="header-tools">
+        <select id="ui-language" aria-label="界面语言">
+          <option value="system">跟随系统</option>
+          <option value="zh" lang="zh">中文</option>
+          <option value="en" lang="en">English</option>
+        </select>
+        <span class="connection"><i id="connection-dot"></i><span id="connection">连接中</span></span>
+      </div>
+    </header>
+    <main>
+      <div class="page-heading">
+        <h1>声音工作台</h1>
+        <p>输入文稿，选一个参考音色，在这台 Windows 电脑上合成语音。</p>
+      </div>
+        <section class="monitor" aria-labelledby="monitor-title">
+          <div class="monitor-top">
+            <h2 id="monitor-title">合成试听</h2>
+            <span id="used-voice" class="used-voice" hidden></span>
+            <span id="statistics" hidden></span>
+            <a id="download" class="download" hidden>下载 WAV <span aria-hidden="true">↓</span></a>
+            <a id="download-mp3" class="download" hidden>下载 MP3 <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="wave-zone">
+            <canvas id="waveform" role="img" aria-label="合成音频波形" hidden></canvas>
+            <input id="waveform-seek" type="range" min="0" max="1000" value="0" aria-label="定位音频" title="点击或拖动波形定位" hidden>
+            <div id="wave-grid" class="wave-grid" aria-hidden="true"></div>
+            <output id="status" aria-live="polite">合成后的音频会显示在这里</output>
+          </div>
+          <progress id="segment-progress" aria-label="分段合成进度" hidden></progress>
+          <audio id="result-audio" controls preload="metadata" aria-label="合成音频" hidden></audio>
+          <details id="log-box" hidden>
+            <summary>CLI 进度日志</summary>
+            <pre id="log" tabindex="0"></pre>
+          </details>
+        </section>
+
+      <section class="panel rhythm" aria-labelledby="timing-title">
+        <div class="panel-heading">
+          <h2 id="timing-title">逐字调节</h2>
+          <div class="timing-actions">
+            <select id="history" aria-label="打开历史录音" hidden></select>
+            <button type="button" class="text-button" id="import-btn" title="先在下方填入对应文稿，再选择需要调节的录音">导入已有录音</button>
+            <input type="file" id="import-file" accept=".wav,.mp3,.flac,.m4a,.ogg,.aiff" hidden>
+          </div>
+        </div>
+        <p class="hint" id="timing-empty">合成后点选文字或间隔，逐个调整强弱和时长。导入旧录音前，请先填好对应文稿。</p>
+        <fieldset id="timing-content" hidden>
+          <div class="timing-actions rhythm-head">
+            <span id="analysis"></span>
+            <div class="timing-actions">
+              <button class="text-button" type="button" id="use-suggestion">套用参考节奏</button>
+              <button class="text-button" type="button" id="use-original">恢复合成原声</button>
+              <a class="text-button" id="source-file">下载原声</a>
+            </div>
+          </div>
+          <section class="guide-box" id="guide-panel">
+            <div class="guide-line">
+              <strong>AI 跟读</strong>
+              <select id="guide-scope" aria-label="跟读范围"><option value="all">全文</option><option value="selection">选区</option></select>
+              <button type="button" class="soft" id="guide-reference">读取原参考</button>
+              <button type="button" class="soft" id="guide-upload">上传示范并套用</button>
+              <input id="guide-file" type="file" accept="audio/*,.webm,.m4a" hidden>
+              <button type="button" class="soft" id="guide-record">麦克风跟读</button>
+              <button type="button" class="text-button" id="guide-cancel" hidden>取消录音</button>
+              <button type="button" class="text-button" id="guide-preview" hidden>试听跟读</button>
+            </div>
+            <div class="guide-line guide-settings">
+              <label class="pitch-slider"><span>跟随程度</span><input type="range" id="guide-strength" min="1" max="100" value="85"><output id="guide-amount">85%</output></label>
+              <label class="checkbox"><input type="checkbox" id="guide-rhythm" checked>同时跟随时长、停顿和强弱</label>
+              <button type="button" class="text-button" id="guide-apply" hidden>套用参考读法</button>
+              <button type="button" class="text-button" id="guide-clear" hidden>移除参考曲线</button>
+            </div>
+            <p class="hint" id="guide-status" role="status"></p>
+            <div id="guide-view" hidden>
+              <div class="guide-legend"><b>参考实测 · Hz</b><span id="guide-info"></span></div>
+              <div id="guide-strip"></div>
+              <p class="hint" id="guide-word"></p>
+            </div>
+          </section>
+          <div class="select-tools timing-actions">
+            <button class="soft" id="select-sentence" type="button">选整句</button>
+            <button class="soft" id="select-end" type="button" aria-pressed="false">指定终点</button>
+            <button class="text-button" id="select-all" type="button">选全文</button>
+            <span class="hint">拖选字句，或点起始字后按住 Shift 点末字。点字间的圆点编辑停顿。</span>
+            <button class="text-button" type="button" id="undo-step" disabled>撤销一步</button>
+          </div>
+          <div id="timeline" role="group" aria-label="字与间隔"></div>
+          <div class="rhythm-detail">
+            <div class="focus-info">
+              <div class="timing-actions">
+                <strong id="selection"></strong>
+                <button class="text-button" id="undo-selected" type="button">重置此项</button>
+              </div>
+              <div id="source-info"></div>
+            </div>
+            <label class="knob"><span id="time-label">时长 · ms</span>
+              <input id="time-range" type="range" aria-label="时长滑块">
+              <input id="time-number" type="number" step="1" aria-label="时长毫秒">
+            </label>
+            <label class="knob"><span id="gain-label">强弱 · dB</span>
+              <input id="gain-range" type="range" min="-48" max="30" step="0.1" aria-label="强弱滑块">
+              <input id="gain-number" type="number" min="-48" max="30" step="0.1" aria-label="强弱分贝">
+            </label>
+          </div>
+          <div class="direction">
+            <div class="direct-voice" id="direct-voice">
+              <div class="take-tools">
+                <label for="stress">重音</label>
+                <input id="stress" type="range" min="0" max="100" step="1" value="0">
+                <output for="stress" id="stress-out">0%</output>
+                <button class="soft" type="button" id="stress-mid">中重音</button>
+                <button class="soft" type="button" id="stress-high">强重音</button>
+                <button class="text-button" type="button" id="stress-zero">清除重音</button>
+              </div>
+              <div class="intonation">
+                <div class="take-tools pitch-top">
+                  <label for="tone-scope">语调</label>
+                  <select id="tone-scope">
+                    <option value="sentence">本句末字</option>
+                    <option value="selection">选区末字</option>
+                    <option value="all">所有句尾</option>
+                  </select>
+                  <span id="tone-target"></span>
+                  <button id="tone-quick" class="soft perform" type="button">↗ 拉长上扬</button>
+                  <button id="tone-clear" class="text-button" type="button">清除语调</button>
+                </div>
+                <div class="curve-toolbar">
+                  <select id="tone-shape" aria-label="语调曲线">
+                    <option value="rise">上扬</option>
+                    <option value="fall">下落</option>
+                    <option value="dip">先降后扬</option>
+                    <option value="arch">先扬后落</option>
+                    <option value="wave">先升再降再升</option>
+                    <option value="reverse">先降再升再降</option>
+                    <option value="crest">上扬保持后回落</option>
+                    <option value="shout">呐喊 · 急起急收</option>
+                    <option value="oath">宣誓 · 蓄力下落</option>
+                    <option value="hold">平稳拖长</option>
+                    <option value="custom">自定义曲线</option>
+                  </select>
+                  <button class="soft" type="button" id="curve-add">＋ 添加节点</button>
+                  <button class="text-button" type="button" id="curve-remove">删除节点</button>
+                  <span id="guide-overlay" hidden>绿虚线为参考实测 · 紫线为编辑目标</span>
+                  <output id="curve-readout"></output>
+                </div>
+                <div class="curve-body">
+                  <div class="curve-graph">
+                    <canvas id="tone-curve" tabindex="0" aria-label="语调曲线"></canvas>
+                    <div class="curve-caption">
+                      <span>纵轴为相对音高（半音）</span><span>横轴为转折后的时间占比</span>
+                    </div>
+                  </div>
+                  <div class="curve-table">
+                    <div class="curve-row curve-heading">
+                      <span>分段</span><span>占比 %</span><span>变化（半音）</span>
+                    </div>
+                    <div id="curve-rows"></div>
+                    <p class="hint">正数上升，负数下降。改占比时相邻段自动补足。</p>
+                  </div>
+                </div>
+                <div class="curve-controls">
+                  <label class="pitch-slider"><span>整体幅度</span><input type="range" id="tone-steps" min="0.1" max="9" value="4" step="0.1"><output id="tone-amount" for="tone-steps"></output></label>
+                  <label class="pitch-slider"><span>转折起点</span><input type="range" id="tone-start" min="0" max="75" value="25"><output id="tone-turn" for="tone-start"></output></label>
+                  <label class="pitch-slider"><span>保留原声起伏</span><input type="range" id="tone-natural" min="0" max="100" value="45"><output id="tone-variation" for="tone-natural"></output></label>
+                  <label class="pitch-length"><span>延长</span><input type="number" id="tone-extra" min="0" max="2000" step="1" value="200"> ms</label>
+                </div>
+                <div class="bend-controls">
+                  <label class="pitch-slider"><span id="bend-name">本段变速</span><input type="range" id="tone-bend" min="-100" max="100" step="1" value="0"><output id="bend-detail"></output></label>
+                  <label class="pitch-slider"><span>整体移调</span><input type="range" id="tone-offset" min="-5" max="5" value="0" step="0.1"><output id="offset-detail"></output></label>
+                  <label class="pitch-slider"><span>发力</span><input type="range" id="tone-punch" min="0" max="100" value="0"><output id="punch-detail"></output></label>
+                </div>
+                <p class="hint">点选分段。变速向左先快后慢，向右先慢后快。移调单位为半音。</p>
+                <div class="curve-actions">
+                  <label class="checkbox"><input type="checkbox" id="tone-balance" checked>音色保护</label>
+                  <button class="text-button" id="tone-before" type="button">试听原调</button>
+                  <button class="soft" id="tone-apply" type="button">应用并试听</button>
+                  <span id="curve-help">拖动节点改变时间和音高，双击空白处加点。</span>
+                </div>
+                <p class="hint" id="tone-hint"></p>
+              </div>
+              <div class="take-tools">
+                <label for="local-emotion">情感</label>
+                <select id="local-emotion"></select>
+                <label class="intensity-label" for="local-strength">强度</label>
+                <input id="local-strength" type="range" min="0" max="100" step="1" value="75">
+                <output id="strength-out" for="local-strength">75%</output>
+                <label class="checkbox"><input type="checkbox" id="keep-timing">保留时长</label>
+                <button id="perform" type="button" class="soft perform">重新演绎选区</button>
+              </div>
+            </div>
+            <div class="take-tools cue-row">
+              <label for="cue" id="cue-location">语气</label>
+              <select id="cue"></select>
+              <button class="soft" type="button" id="place-cue">插入并试听</button>
+              <button class="soft" type="button" id="auto-air">自动换气</button>
+              <input type="file" id="cue-file" accept=".wav,.mp3,.flac,.m4a,.ogg,.aiff" hidden>
+              <button type="button" class="text-button" id="load-cue">导入真人气声</button>
+              <button type="button" class="text-button" id="clear-cue">移除语气</button>
+            </div>
+            <p class="hint" id="take-hint"></p>
+          </div>
+          <div class="timing-actions rhythm-head">
+            <div class="timing-actions">
+              <button id="preview-one" class="soft" type="button">试听选中</button>
+              <button id="preview-context" class="soft" type="button">连读试听</button>
+              <button id="correct" type="button" class="text-button" aria-expanded="false">校准切点</button>
+              <span id="gap-hint" class="hint"></span>
+            </div>
+            <div class="timing-actions">
+              <button class="text-button" type="button" id="undo-all">撤销未保存修改</button>
+              <button class="primary" type="button" id="apply-timing">保存 WAV 和 MP3</button>
+            </div>
+          </div>
+          <div id="correction" hidden>
+            <p class="hint">自动字界可能有偏差。按原声时间移动切点，连读处相邻字会同步移动。校准后请先试听。</p>
+            <div class="timing-actions">
+              <label>起点 · ms<input type="number" step="1" id="cut-start"></label>
+              <label>终点 · ms<input type="number" step="1" id="cut-end"></label>
+              <button id="set-cuts" class="soft" type="button">更新切点</button>
+            </div>
+          </div>
+        </fieldset>
+        <div class="timing-actions edit-message">
+          <p class="hint" id="edit-result" role="status"></p>
+          <button id="cancel-take" type="button" class="text-button" hidden>取消演绎</button>
+        </div>
+      </section>
+      <form id="studio">
+        <div class="workspace">
+          <div class="main-column">
+            <section class="panel manuscript" aria-labelledby="text-label">
+              <div class="panel-heading">
+                <h2><label for="manuscript" id="text-label">合成文稿</label></h2>
+                <div class="example-buttons" role="group" aria-label="示例文稿">
+                  <button class="text-button" id="insert-short" type="button">短示例</button>
+                  <button class="text-button" id="insert-long" type="button">长示例</button>
+                </div>
+              </div>
+              <div class="guide-box drive-box">
+                <div class="guide-line">
+                  <strong>音频驱动合成</strong>
+                  <button type="button" class="soft" id="drive-upload">上传音频合成</button>
+                  <input type="file" accept="audio/*,.webm,.m4a" id="drive-file" hidden>
+                  <button type="button" class="soft" id="drive-record">录音合成</button>
+                  <button type="button" class="text-button" id="drive-cancel" hidden>取消录音</button>
+                </div>
+                <p class="hint" id="drive-status" role="status">选好音色即可用示范音频生成新录音。自动识别内容和读法，无需填文稿。仅本机处理，最长 120 秒、16 MB。</p>
+              </div>
+              <textarea id="manuscript" name="text" placeholder="输入你想听到的文字…" maxlength="10000" spellcheck="false" required></textarea>
+              <div class="editor-tools">
+                <span id="text-count">0 / 10,000 字符</span>
+                <button id="clear-text" class="text-button" type="button" hidden>清空</button>
+              </div>
+              <div class="follow">
+                <label class="checkbox"><input type="checkbox" id="follow" checked>跟随参考节奏、强弱和同文语调</label>
+                <p class="hint">参考内容相符时自动跟随逐字语调。不同文稿仅跟随节奏和强弱。边合成边播放时先听原声。</p>
+                <div class="ending-preset">
+                  <label for="ending">句尾语调</label>
+                  <select id="ending">
+                    <option value="natural">保留原调</option>
+                    <option value="punctuation">按标点变化</option>
+                    <option value="lift">↗ 拉长上扬</option>
+                    <option value="wave">先升再降再升</option>
+                    <option value="reverse">先降再升再降</option>
+                    <option value="crest">上扬保持后回落</option>
+                    <option value="rise">上扬</option>
+                    <option value="fall">下落</option>
+                    <option value="dip">先降后扬</option>
+                    <option value="arch">先扬后落</option>
+                    <option value="shout">呐喊 · 急起急收</option>
+                    <option value="oath">宣誓 · 蓄力下落</option>
+                    <option value="hold">平稳拖长</option>
+                  </select>
+                </div>
+                <p id="ending-hint" class="hint"></p>
+              </div>
+              <div class="editor-action">
+                <button class="primary" id="generate" type="submit" disabled>合成语音</button>
+                <button class="primary play-submit" id="generate-play" type="button" title="生成时用系统播放器分段播报" disabled><span aria-hidden="true" class="triangle"></span>合成同时播放</button>
+                <button class="primary stop-submit" id="stop-job" type="button" disabled hidden><span class="stop-icon" aria-hidden="true"></span>停止合成</button>
+              </div>
+            </section>
+
+            <details class="panel parameters" id="parameters">
+              <summary>高级合成参数</summary>
+              <div id="parameter-groups" class="parameter-groups"></div>
+            </details>
+          </div>
+
+          <aside class="panel controls" aria-label="模型和音色设置">
+            <div class="model-setting">
+              <label for="model">模型</label>
+              <select id="model" required></select>
+              <p class="hint" id="model-hint" hidden></p>
+              <div class="cache-setting">
+                <div class="cache-heading">
+                  <label for="cache-limit">MLX 缓存上限</label>
+                  <output id="cache-value" for="cache-limit">2 GiB</output>
+                </div>
+                <input type="range" id="cache-limit" min="1" max="8" step="0.25" value="2" aria-valuetext="2 GiB">
+              </div>
+              <div class="resident-controls">
+                <label class="checkbox"><input id="resident" type="checkbox">常驻模型</label>
+                <button class="text-button" id="unload" type="button" hidden>释放模型</button>
+              </div>
+              <p id="resident-status" class="hint" hidden></p>
+            </div>
+            <fieldset>
+              <legend>参考音色</legend>
+              <div class="voice-filter">
+                <input id="voice-search" type="search" placeholder="搜索音色" aria-label="搜索音色">
+                <select id="voice-source" aria-label="音色来源">
+                  <option value="all">全部音色</option>
+                  <option value="built-in">内置</option>
+                  <option value="local">本机音库</option>
+                  <option value="cache">我的 NPZ</option>
+                </select>
+              </div>
+              <div id="voices" class="voices"></div>
+              <p id="selected-voice" class="hint"></p>
+              <label id="builtin-cache-label" class="checkbox" hidden>
+                <input id="builtin-cache" type="checkbox" checked>合成时使用内置 NPZ
+              </label>
+            </fieldset>
+            <div class="file-actions">
+              <label class="file-label" for="reference-file">上传音频或 NPZ</label>
+              <input type="file" id="reference-file" accept=".wav,.mp3,.flac,.m4a,.ogg,.aiff,.npz">
+              <button class="text-button" id="cache" type="button" disabled>预制此音色 NPZ</button>
+            </div>
+            <div id="emotion-field" class="model-setting emotion-setting" hidden>
+              <label for="emotion">情绪</label>
+              <select id="emotion"></select>
+              <div id="emotion-mix" class="parameter-grid" hidden></div>
+              <label id="emotion-audio-field" class="emotion-option" hidden>情绪参考音频
+                <select id="emotion-reference" aria-label="情绪参考音频"></select>
+                <input id="emotion-file" type="file" accept=".wav,.mp3,.flac,.m4a,.ogg,.aiff" aria-label="上传情绪参考音频">
+              </label>
+            </div>
+          </aside>
+        </div>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+AI Voice Generator 1.0.0  |  Windows x64
+
+把 AI-Voice-Generator.exe 放在可写的短路径，建议使用 NTFS 磁盘。已准备好组件时请保留同级的 VoiceData 文件夹。
+使用前请阅读 VoiceData\NOTICE.md 和 VoiceData\licenses\IndexTTS-2.5.txt，并确保你有权使用录音和文本。
+
+1. 双击程序，选择 CPU 或 NVIDIA CUDA 12，点击“启动”。首次联网准备时建议预留 30 GB 空间和 16 GB 以上内存。安装中断后可再次启动。
+2. 浏览器打开本机工作台后，选择预设或导入参考音频。先用短句试音，再调节语速、停顿与音高。完成后通过“输出目录”查看结果。
+3. 关闭浏览器不会停止服务。先保存编辑，等合成结束后点击“停止”，再退出启动器。
+4. 换电脑前退出程序，将 EXE 与整个 VoiceData 一起复制到新电脑的可写目录。首次切换到未安装的显卡模式需要联网。显卡不可用时请选 CPU。
+5. 启动失败时请核对 Windows x64、.NET Framework 4.8、Visual C++ 2015–2022 x64 运行库及显卡驱动。请勿将本地服务映射到外网。
+6. 个人参考录音、项目和成品可能在 VoiceData\ref_audios 和 VoiceData\outputs 中。请妥善备份，避免公开分享整个工作目录。
+
+文档和更新请访问 https://github.com/BLYin1/ai_voice_generator
