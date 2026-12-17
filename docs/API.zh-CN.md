@@ -31,7 +31,7 @@ guide = audio("示范.wav")
 job = request("/jobs", {
     "action": "imitate",
     "model": "IndexTTS-2.5-8bit",
-    "reference": {"kind": "preset", "id": "girl"},
+    "reference": {"kind": "sample", "id": "girl"},
     "recording": guide,
     "resident": False,
 })
@@ -49,7 +49,7 @@ project = request(route + "/timing")
 print(project["text"], project["notes"])
 ```
 
-- `reference` 负责音色。可以用示例里的内置预制音色、`{"kind":"cache","id":"预制音色编号"}` 或 `audio("音色样本.wav")`。
+- `reference` 负责音色。可以用内置录音（sample 的 id 可选 girl、friend、voice01）、`{"kind":"cache","id":"预制音色编号"}` 或 `audio("音色样本.wav")`。
 - `recording` 负责内容和读法。即使同时附带 `text` 也会从实际音频识别内容。本模式不叠加其他情绪音频或句尾预设。
 - `GET /api/options` 提供模型和内置音色，`GET /api/projects` 提供历史项目。
 - 生成完成后，`/file` 是 WAV，`/mp3` 是 MP3，`/original` 是套用读法前的目标声音。

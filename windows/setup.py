@@ -174,20 +174,10 @@ def assets():
     ready = model_ready()
     records = json.loads((WIN/"assets.json").read_text("utf-8"))
     records = [r for r in records if not (ready and ("-source/" in r["path"] or "/nvidia/" in r["path"]))]
-    samples_available = True
     for i,r in enumerate(records):
         target = safe(ROOT,r["path"])
         print(f"资源 {i+1}/{len(records)}  {target.name}")
-        if r["path"].startswith("app/"):
-            if not samples_available and not valid(target,r):
-                continue
-            try:
-                fetch(r,target)
-            except RuntimeError:
-                samples_available = False
-                print("上游示例暂不可用。仍可上传自己的授权录音。")
-        else:
-            fetch(r,target)
+        fetch(r,target)
     if not ready:
         print("正在本地转换 IndexTTS 2.5 为 8 位模型，可能需要几分钟。")
         env = dict(os.environ, AVG_BACKEND="cpu", INDEXTTS_HF_CACHE=str(MODELS/"hf_cache"),

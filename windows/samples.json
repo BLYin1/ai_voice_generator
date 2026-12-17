@@ -1,0 +1,26 @@
+[
+ {
+  "path": "app/mlx_indextts/webui_static/samples/温暖少女.mp3",
+  "urls": [
+   "https://raw.githubusercontent.com/solar2ain/mlx-indextts/c25a3dbb0e3a2cbb6ee0bcbccb768b59098ff29a/mlx_indextts/webui_static/samples/%E6%B8%A9%E6%9A%96%E5%B0%91%E5%A5%B3.mp3"
+  ],
+  "size": 162261,
+  "sha256": "90639be871fe3a3dbd29da0425247d82911dae472bb4c01295a84929e943a426"
+ },
+ {
+  "path": "app/mlx_indextts/webui_static/samples/温暖闺蜜.mp3",
+  "urls": [
+   "https://raw.githubusercontent.com/solar2ain/mlx-indextts/c25a3dbb0e3a2cbb6ee0bcbccb768b59098ff29a/mlx_indextts/webui_static/samples/%E6%B8%A9%E6%9A%96%E9%97%BA%E8%9C%9C.mp3"
+  ],
+  "size": 106198,
+  "sha256": "b6bede17407a52f41430a6b8eab6c165c3b933ad8fd536dd4eb748dd8fddc076"
+ },
+ {
+  "path": "app/mlx_indextts/webui_static/samples/voice_01.wav",
+  "urls": [
+   "https://raw.githubusercontent.com/solar2ain/mlx-indextts/c25a3dbb0e3a2cbb6ee0bcbccb768b59098ff29a/mlx_indextts/webui_static/samples/voice_01.wav"
+  ],
+  "size": 616814,
+  "sha256": "50e8b632efd794418919e2d33c8c2aab9189a57f4d21ef55020413be9f2b292a"
+ }
+]

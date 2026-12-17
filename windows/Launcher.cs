@@ -12,7 +12,7 @@ using System.Security.Cryptography;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("AI Voice Generator")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
 [assembly: AssemblyProduct("AI Voice Generator")]
 
 class VoiceWindow : Form {
@@ -144,10 +144,10 @@ class VoiceWindow : Form {
                 if(Run(@"windows\setup.py"+(gpu?" --cuda":""),false)!=0) throw new Exception("组件准备未完成。可再次启动以继续下载。");
             }
             if (cancel) return;
-            if(gpu && !File.Exists(Marker(false))) File.WriteAllText(Marker(false),"1.0.0");
+            if(gpu && !File.Exists(Marker(false))) File.WriteAllText(Marker(false),"1.0.1");
             Log("检查运行组件与计算设备 …");
             if(Run(@"windows\check.py",gpu)!=0) throw new Exception(gpu?"显卡不可用。请切换 CPU 模式或更新驱动。":"运行组件检查失败，请查看上方提示。");
-            File.WriteAllText(Marker(gpu),"1.0.0");
+            File.WriteAllText(Marker(gpu),"1.0.1");
             Log("打开本机工作台 …");
             int code=Run("launch.py --no-browser"+(gpu?"":" --cpu"),gpu);
             if(code!=0 && !cancel) throw new Exception("服务异常退出，请检查上方日志。");
@@ -192,7 +192,7 @@ class VoiceWindow : Form {
         Put(status,"准备就绪",26,154,652,28);status.ForeColor=Color.FromArgb(44,86,125);
         output.Multiline=true;output.ReadOnly=true;output.ScrollBars=ScrollBars.Vertical;output.BackColor=Color.FromArgb(246,248,252);
         Put(output,"",26,188,648,197);output.AppendText("数据目录  "+root+"\r\nCPU 适用于无独立显卡的电脑。首次安装完毕后可离线运行。");
-        Put(new Label(),"1.0.0     关闭此窗口会停止本次启动的服务，请先保存编辑。",26,400,650,27).ForeColor=Color.DimGray;
+        Put(new Label(),"1.0.1     关闭此窗口会停止本次启动的服务，请先保存编辑。",26,400,650,27).ForeColor=Color.DimGray;
         FormClosing+=(s,e)=>{
             if (busy && !cancel && MessageBox.Show("停止本次服务并退出？正在进行的任务将中断。","退出",MessageBoxButtons.YesNo)!=DialogResult.Yes) {e.Cancel=true;return;}
             closing=true;StopApp();

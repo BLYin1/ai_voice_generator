@@ -166,19 +166,20 @@ def discover_samples(local_root: Path) -> dict[str, Sample]:
         }
     except (OSError, UnicodeError):
         ignored_names = set()
-    for directory, local in ((bundled, False), (local_root, True)):
-        if not directory.is_dir():
+    # Earlier installations may contain dozens of extra sample files.
+    # Only SAMPLES defines built-ins. The user's own library stays unrestricted.
+    if not local_root.is_dir():
+        return samples
+    for path in sorted(local_root.iterdir(), key=lambda file: file.stem.casefold()):
+        name = unicodedata.normalize("NFC", path.stem)
+        if (
+            path.is_symlink() or not path.is_file() or path.suffix.lower() not in AUDIO_EXTENSIONS
+            or name.startswith(("output_", ".")) or name in names or name in ignored_names
+        ):
             continue
-        for path in sorted(directory.iterdir(), key=lambda file: file.stem.casefold()):
-            name = unicodedata.normalize("NFC", path.stem)
-            if (
-                path.is_symlink() or not path.is_file() or path.suffix.lower() not in AUDIO_EXTENSIONS
-                or name.startswith(("output_", ".")) or name in names or (local and name in ignored_names)
-            ):
-                continue
-            identifier = sha256(name.encode()).hexdigest()[:18]
-            samples[identifier] = Sample(name, path, local)
-            names.add(name)
+        identifier = sha256(name.encode()).hexdigest()[:18]
+        samples[identifier] = Sample(name, path, True)
+        names.add(name)
     return samples
 
 
@@ -512,6 +513,10 @@ class WebUI:
             preset = self.presets.get((model.version, model.revision, identifier))
             if not emotion and job.action == "generate" and preset:
                 return preset, sample.name
+            # Clients from 1.0.0 may still request the two bundled NPZs.
+            if (not emotion and job.action == "generate" and model.version == "2.5"
+                    and identifier in ("girl", "friend") and sample.path.is_file()):
+                return sample.path, sample.name
             raise ValueError("当前模型不适用这份内置预制音色。")
         if kind == "cache" and isinstance(identifier, str):
             cache = self.jobs.get(identifier)

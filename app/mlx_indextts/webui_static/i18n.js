@@ -1,35 +1,8 @@
 "use strict";
 
 const voiceNamesInEnglish = new Map(Object.entries({
-  "不羁青年": "Rebellious young man",
-  "傲娇御姐": "Aloof mature woman",
-  "北京大爷": "Older Beijing man",
-  "南方小哥": "Young southern man",
-  "嚣张小妞": "Feisty young woman",
-  "御姐配音": "Confident mature woman",
-  "憨憨萌兽": "Goofy little creature",
-  "抖音-读小说": "Douyin novel narrator",
-  "播音中年男": "Middle-aged announcer",
-  "新闻女声": "Female newsreader",
-  "机械战甲": "Armored robot",
-  "林黛玉": "Lin Daiyu",
-  "沉稳高管": "Composed executive",
-  "清澈弟弟": "Clear young male voice",
   "温暖少女": "Warm young woman",
   "温暖闺蜜": "Warm female friend",
-  "温柔学姐": "Gentle college senior",
-  "温润男声": "Gentle male voice",
-  "温润青年": "Warm young man",
-  "港普空姐": "Hong Kong flight attendant",
-  "热心大婶": "Friendly auntie",
-  "率真小老弟": "Frank young man",
-  "甜美女声": "Sweet female voice",
-  "电台男主播": "Male radio host",
-  "花甲奶奶": "Grandmother",
-  "说书人": "Storyteller",
-  "软糯女孩": "Soft-spoken girl",
-  "阅历姐姐": "Worldly woman",
-  "随性男青": "Easygoing young man",
 }));
 
 const english = {

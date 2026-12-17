@@ -2,9 +2,11 @@
 
 在 Windows 上用本地模型合成和编辑中文语音。可以输入文稿，也可以直接上传一段示范录音，由工作台识别内容和读法，再用你选择的目标音色合成。支持逐字调整、曲线试听和 WAV / MP3 导出。
 
-**[下载 Windows x64 启动器 1.0.0](https://raw.githubusercontent.com/BLYin1/ai_voice_generator/main/dist/AI-Voice-Generator.exe)** · [SHA-256 校验文件](dist/AI-Voice-Generator.exe.sha256) · [本机 API](docs/API.zh-CN.md) · [模型许可](licenses/IndexTTS-2.5.txt)
+**[下载 Windows x64 启动器 1.0.1](https://raw.githubusercontent.com/BLYin1/ai_voice_generator/main/dist/AI-Voice-Generator.exe)** · [SHA-256 校验文件](dist/AI-Voice-Generator.exe.sha256) · [本机 API](docs/API.zh-CN.md) · [模型许可](licenses/IndexTTS-2.5.txt)
 
-> 首次运行需要联网。EXE 内含工作台和安装程序，模型与依赖按所选模式下载，CPU 约 7.8 GB，NVIDIA 约 10.1 GB。安装完成后，常规合成、示范识别、编辑和导出可以离线使用。程序未做代码签名，请从本仓库下载并核对校验值。
+> 首次运行需要联网。EXE 内含工作台、安装程序和三段示例录音，模型与依赖按所选模式下载，CPU 约 7.8 GB，NVIDIA 约 10.1 GB。安装完成后，常规合成、示范识别、编辑和导出可以离线使用。程序未做代码签名，请从本仓库下载并核对校验值。
+
+**1.0.1 版**　默认音色精简为「温暖少女」「温暖闺蜜」「Voice 01」。三段录音随 EXE 提供，安装时无需另外下载音色、预制 NPZ 或旧版预设。已有安装请先退出，替换原目录中的 EXE 后重新打开。旧版多余示例不再显示，个人录音、项目和已保存的音色会保留。
 
 ## 第一次合成
 
@@ -57,7 +59,7 @@ VoiceData/
 | 现象 | 处理方法 |
 | --- | --- |
 | 窗口未打开、缺 DLL | 检查系统架构、[.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48) 和 [Visual C++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。请勿从第三方 DLL 站点复制系统文件。 |
-| 下载中断或校验失败 | 查看窗口最后一条提示，确认空间和网络，再点启动。支持断点续传和 SHA-256 校验。可按 [依赖清单](windows/packages.json) 与 [资源清单](windows/assets.json) 获取缺失文件并放到提示的路径。示例站点不可用时可上传自己的音频。 |
+| 下载中断或校验失败 | 查看窗口最后一条提示，确认空间和网络，再点启动。支持断点续传和 SHA-256 校验。可按 [依赖清单](windows/packages.json) 与 [资源清单](windows/assets.json) 获取缺失文件并放到提示的路径。示例音色无需联网获取。 |
 | 显卡不可用或显存不足 | 更新 NVIDIA 驱动，关闭占用显存的软件，缩短文稿或切到 CPU。 |
 | 页面没有打开 | 点击「打开工作台」或复制窗口显示的 URL。GPU 默认用 7860，CPU 默认用 7861。端口被占用会另选本机端口。 |
 | 迁移后报错 | 确认目录复制完整，使用较短、可写的本地路径。需要重装时可先退出并重命名原 `VoiceData` 留作备份，全新准备后再迁回个人项目和录音。 |
@@ -72,7 +74,7 @@ Get-Content .\VoiceData\check.log -Encoding UTF8
 
 ## 从源码构建
 
-在 Windows x64 上打开仓库根目录，使用 .NET Framework 自带的 C# 编译器和 PowerShell 构建。构建过程只打包应用代码、下载清单和许可文件。输出位于 `dist`。
+在 Windows x64 上打开仓库根目录，使用 .NET Framework 自带的 C# 编译器和 PowerShell 构建。构建过程只打包应用代码、[校验过的三段示例](windows/samples.json)、下载清单和许可文件。输出位于 `dist`。
 
 ```powershell
 powershell.exe -NoProfile -File .\windows\build.ps1

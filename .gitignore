@@ -17,6 +17,9 @@ __pycache__/
 *.npz
 *.mp3
 *.wav
+!/app/mlx_indextts/webui_static/samples/温暖少女.mp3
+!/app/mlx_indextts/webui_static/samples/温暖闺蜜.mp3
+!/app/mlx_indextts/webui_static/samples/voice_01.wav
 *.safetensors
 *.onnx
 *.pth

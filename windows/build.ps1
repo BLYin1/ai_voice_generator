@@ -15,6 +15,20 @@ try {
         $files = @("launch.py","LICENSE","NOTICE.md","app/LICENSE","docs/API.zh-CN.md","docs/Windows.txt",
                    "licenses/IndexTTS-2.5.txt","windows/setup.py","windows/check.py",
                    "windows/python313._pth","windows/sitecustomize.py","windows/assets.json","windows/packages.json")
+        # Only the three checked-in public clips may enter the launcher.
+        $samples = [IO.File]::ReadAllText((Join-Path $root "windows/samples.json")) | ConvertFrom-Json
+        if ($samples.Count -ne 3) { throw "Expected three bundled voices." }
+        foreach ($sample in $samples) {
+            if ($sample.path -notmatch '^app/mlx_indextts/webui_static/samples/[^/\\:]+\.(mp3|wav)$') {
+                throw "Invalid bundled sample path."
+            }
+            $clip = Join-Path $root $sample.path
+            if ((Get-FileHash -Algorithm SHA256 -LiteralPath $clip).Hash -ne $sample.sha256) {
+                throw "Bundled sample verification failed: $clip"
+            }
+            $files += $sample.path
+        }
+        $files += "windows/samples.json"
         foreach ($file in Get-ChildItem -LiteralPath (Join-Path $root "app\mlx_indextts") -File -Recurse) {
             if ($file.Extension -in @(".py",".html",".js",".css",".png") -and $file.FullName -notmatch '\\(samples|presets|__pycache__)\\') {
                 $files += $file.FullName.Substring($root.Length+1).Replace('\','/')
